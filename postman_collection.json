@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "USA Fuel Route Optimizer API",
+    "description": "Collection for the USA Fuel Route Optimizer Django API. Includes health check and route optimization with coordinates or location queries.\n\nBase URL: http://localhost:8000\n\nEndpoints:\n- GET /api/v1/health/ — service health (database + cache)\n- POST /api/v1/routes/optimize/ — calculate route and optimal fuel stops",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "fuel-route-optimizer-collection"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/health/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "health", ""]
+        },
+        "description": "Check API health: database connectivity and cache status."
+      }
+    },
+    {
+      "name": "Optimize Route (coordinates)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": {\n    \"latitude\": 40.7128,\n    \"longitude\": -74.006\n  },\n  \"finish_location\": {\n    \"latitude\": 34.0522,\n    \"longitude\": -118.2437\n  },\n  \"initial_fuel_gallons\": 50.0\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/routes/optimize/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "routes", "optimize", ""]
+        },
+        "description": "Optimize a route between New York City and Los Angeles using explicit coordinates. Vehicle: 500-mile range, 10 MPG, 50-gallon capacity, starting with 50 gallons."
+      }
+    },
+    {
+      "name": "Optimize Route (location queries)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": \"Chicago, IL\",\n  \"finish_location\": \"Denver, CO\",\n  \"initial_fuel_gallons\": 50.0\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/routes/optimize/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "routes", "optimize", ""]
+        },
+        "description": "Optimize a route between Chicago and Denver using free-text location queries (geocoded via Nominatim)."
+      }
+    },
+    {
+      "name": "Optimize Route (unreachable)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start_location\": {\n    \"latitude\": 48.0,\n    \"longitude\": -123.0\n  },\n  \"finish_location\": {\n    \"latitude\": 48.1,\n    \"longitude\": -122.9\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/routes/optimize/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "routes", "optimize", ""]
+        },
+        "description": "Short route within range but no nearby fuel stations — expects a 400 route_unreachable response."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "description": "Django development server base URL"
+    }
+  ]
+}

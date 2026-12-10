@@ -1,0 +1,12 @@
+[project]
+name = "fuel-route-optimizer"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "W", "C90", "N", "UP"]
+ignore = ["B008", "B018", "B023", "E501"]
