@@ -240,6 +240,10 @@ GEOCODING_API_BASE_URL = env("GEOCODING_API_BASE_URL", "https://nominatim.openst
 GEOCODING_USER_AGENT = env("GEOCODING_USER_AGENT", "fuel-route-optimizer/1.0")
 GEOCODING_REQUEST_DELAY = env_float("GEOCODING_REQUEST_DELAY", 1.1)
 
+# HTTP client TLS verification. Set to False when the environment's CA bundle
+# is missing or broken (e.g. corporate SSL intercept, no certifi installed).
+HTTP_CLIENT_VERIFY_SSL = env_bool("HTTP_CLIENT_VERIFY_SSL", True)
+
 # Optimization
 MAX_ROUTE_DEVIATION_MILES = env_float("MAX_ROUTE_DEVIATION_MILES", 5.0)
 FUEL_PRICE_SELECTION_POLICY = env("FUEL_PRICE_SELECTION_POLICY", "median")

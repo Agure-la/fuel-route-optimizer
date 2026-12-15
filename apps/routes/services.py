@@ -22,6 +22,7 @@ import requests
 from django.conf import settings
 from django.core.cache import caches
 from requests.adapters import HTTPAdapter
+from rest_framework import status
 from urllib3.util.retry import Retry
 
 from apps.routes.exceptions import RoutingError
@@ -64,11 +65,16 @@ class RouteResult:
 class _HttpClient:
     """requests.Session with connection pooling and retry for transient errors."""
 
-    def __init__(self, base_url: str, timeout: float, user_agent: str):
+    def __init__(self, base_url: str, timeout: float, user_agent: str, verify: bool = True):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.verify = verify
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": user_agent})
+        if not self.verify:
+            import urllib3
+
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         retry = Retry(
             total=3,
             backoff_factor=1.0,
@@ -84,7 +90,7 @@ class _HttpClient:
 
     def get(self, path: str, params: dict):
         url = f"{self.base_url}{path}"
-        response = self.session.get(url, params=params, timeout=self.timeout)
+        response = self.session.get(url, params=params, timeout=self.timeout, verify=self.verify)
         return response
 
 
@@ -98,6 +104,7 @@ class RoutingService:
             settings.ROUTING_API_BASE_URL,
             settings.ROUTING_API_TIMEOUT,
             "fuel-route-optimizer/1.0 (routing)",
+            verify=settings.HTTP_CLIENT_VERIFY_SSL,
         )
 
     def _cache_key(self, origin_lat, origin_lon, dest_lat, dest_lon) -> str:
@@ -188,6 +195,7 @@ class GeocodingService:
             settings.GEOCODING_API_BASE_URL,
             settings.GEOCODING_API_TIMEOUT,
             settings.GEOCODING_USER_AGENT,
+            verify=settings.HTTP_CLIENT_VERIFY_SSL,
         )
         self.last_request_time = 0.0
         self.api_calls = 0
